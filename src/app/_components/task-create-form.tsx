@@ -1,22 +1,20 @@
 "use client";
 
 import { useActionState, useId, useState } from "react";
-import { AlertCircleIcon, Loader2Icon, PlusIcon } from "lucide-react";
+import { Loader2Icon, PlusIcon } from "lucide-react";
 import type { ActionState } from "@/app/actions";
-import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { descriptionMaxLength, titleMaxLength } from "@/lib/tasks/types";
 import { parseTaskForm } from "@/lib/tasks/validation";
-import type { TaskAction } from "./task-card";
+import { FormErrorAlert } from "./form-error-alert";
+import { initialActionState, type TaskAction } from "./task-action";
 
 type TaskCreateFormProps = {
   createAction: TaskAction;
 };
-
-const initialState: ActionState = { error: null };
 
 export function TaskCreateForm({ createAction }: TaskCreateFormProps) {
   const titleId = useId();
@@ -36,7 +34,7 @@ export function TaskCreateForm({ createAction }: TaskCreateFormProps) {
       }
       return result;
     },
-    initialState,
+    initialActionState,
   );
 
   return (
@@ -80,12 +78,7 @@ export function TaskCreateForm({ createAction }: TaskCreateFormProps) {
             {isPending ? "追加中…" : "追加"}
           </Button>
         </form>
-        {state.error && (
-          <Alert variant="destructive" className="mt-4">
-            <AlertCircleIcon aria-hidden="true" />
-            <AlertTitle>{state.error}</AlertTitle>
-          </Alert>
-        )}
+        <FormErrorAlert message={state.error} className="mt-4" />
       </CardContent>
     </Card>
   );
