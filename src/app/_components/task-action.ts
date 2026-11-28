@@ -6,4 +6,5 @@ export type TaskAction = (
   formData: FormData,
 ) => Promise<ActionState>;
 
-export const initialActionState: ActionState = { error: null };
+/** 共有の初期状態。誤って書き換えられないよう凍結している。 */
+export const initialActionState: ActionState = Object.freeze({ error: null });
