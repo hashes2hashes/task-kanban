@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { KanbanSquareIcon } from "lucide-react";
-import { Skeleton } from "@/components/ui/skeleton";
+import { BoardSkeleton } from "./_components/board-skeleton";
 import { TaskBoardLoader } from "./_components/task-board-loader";
 import { UserMenu } from "./_components/user-menu";
 
@@ -28,24 +28,6 @@ export default function Home() {
           <TaskBoardLoader />
         </Suspense>
       </main>
-    </div>
-  );
-}
-
-function BoardSkeleton() {
-  return (
-    <div className="flex flex-col gap-6" aria-busy="true">
-      <p className="sr-only">読み込み中…</p>
-      <Skeleton className="h-[106px] rounded-xl sm:h-[66px]" />
-      <div className="grid gap-4 md:grid-cols-3">
-        {[0, 1, 2].map((column) => (
-          <div key={column} className="flex flex-col gap-3 rounded-xl border bg-muted/40 p-3">
-            <Skeleton className="h-5 w-24" />
-            <Skeleton className="h-20 rounded-xl" />
-            <Skeleton className="h-20 rounded-xl" />
-          </div>
-        ))}
-      </div>
     </div>
   );
 }
