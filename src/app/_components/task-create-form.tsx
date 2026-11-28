@@ -10,13 +10,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { descriptionMaxLength, titleMaxLength } from "@/lib/tasks/types";
 import { parseTaskForm } from "@/lib/tasks/validation";
-import type { TaskAction } from "./task-card";
+import { initialActionState, type TaskAction } from "./task-action";
 
 type TaskCreateFormProps = {
   createAction: TaskAction;
 };
-
-const initialState: ActionState = { error: null };
 
 export function TaskCreateForm({ createAction }: TaskCreateFormProps) {
   const titleId = useId();
@@ -36,7 +34,7 @@ export function TaskCreateForm({ createAction }: TaskCreateFormProps) {
       }
       return result;
     },
-    initialState,
+    initialActionState,
   );
 
   return (

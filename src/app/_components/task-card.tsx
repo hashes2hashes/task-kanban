@@ -29,19 +29,13 @@ import {
 } from "@/lib/tasks/types";
 import { parseTaskForm } from "@/lib/tasks/validation";
 import { ConfirmDialog } from "./confirm-dialog";
-
-export type TaskAction = (
-  state: ActionState,
-  formData: FormData,
-) => Promise<ActionState>;
+import { initialActionState, type TaskAction } from "./task-action";
 
 type TaskCardProps = {
   task: Task;
   updateAction: TaskAction;
   deleteAction: TaskAction;
 };
-
-const initialState: ActionState = { error: null };
 
 export function TaskCard({ task, updateAction, deleteAction }: TaskCardProps) {
   const [isEditing, setIsEditing] = useState(false);
@@ -50,7 +44,7 @@ export function TaskCard({ task, updateAction, deleteAction }: TaskCardProps) {
   const [deleteState, dispatchDelete, isDeleting] = useActionState<
     ActionState,
     FormData
-  >(deleteAction, initialState);
+  >(deleteAction, initialActionState);
 
   const handleConfirmDelete = () => {
     setIsConfirming(false);
@@ -170,7 +164,7 @@ function TaskEditForm({ task, updateAction, onDone }: TaskEditFormProps) {
       if (!result.error) onDone();
       return result;
     },
-    initialState,
+    initialActionState,
   );
 
   return (

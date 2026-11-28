@@ -14,7 +14,8 @@ import {
   type Task,
   type TaskStatus,
 } from "@/lib/tasks/types";
-import { TaskCard, type TaskAction } from "./task-card";
+import type { TaskAction } from "./task-action";
+import { TaskCard } from "./task-card";
 import { TaskCreateForm } from "./task-create-form";
 
 type KanbanBoardProps = {
