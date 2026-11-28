@@ -53,9 +53,15 @@ task-kanban/
 │   │   ├── _components/   # ページ専用コンポーネント（_ 付きはルーティング対象外）
 │   │   │   ├── task-board-loader.tsx  # async Server Component。取得してボードに渡す
 │   │   │   ├── user-menu.tsx          # async Server Component。メールアドレスとログアウト
-│   │   │   ├── kanban-board.tsx       # 3 列のボード（Client）
+│   │   │   ├── board-skeleton.tsx     # 読み込み中のスケルトン（page.tsx の Suspense fallback）
+│   │   │   ├── kanban-board.tsx       # 追加フォーム + 3 列のボード（Client）
+│   │   │   ├── kanban-column.tsx      # 1 列分（見出し・件数・カード一覧・空表示）（Client）
 │   │   │   ├── task-create-form.tsx   # 追加フォーム（Client）
-│   │   │   ├── task-card.tsx          # カード表示 ⇄ 編集フォーム、削除（Client）
+│   │   │   ├── task-card.tsx          # カードのコンテナ。表示 ⇄ 編集の切り替え、確認付き削除（Client）
+│   │   │   ├── task-card-view.tsx     # カードの表示部分（タイトル・説明・編集/削除ボタン）。状態を持たない（Client）
+│   │   │   ├── task-edit-form.tsx     # 編集フォーム。保存成功・キャンセルで onDone（Client）
+│   │   │   ├── form-error-alert.tsx   # エラー文言のアラート（null なら非表示）
+│   │   │   ├── task-action.ts         # TaskAction 型と initialActionState
 │   │   │   └── confirm-dialog.tsx     # 削除前の確認ダイアログ（Client）
 │   │   ├── login/page.tsx  # ログイン画面（/login）
 │   │   ├── signup/page.tsx # 新規登録画面（/signup）
@@ -105,7 +111,7 @@ task-kanban/
 - **`cn()`**: クラス結合は `@/lib/utils` の `cn()` を使う。中身は `cn` パッケージ（shadcn 公式。`clsx` + `tailwind-merge` の後継）の再エクスポート。生成コンポーネントは `cn` パッケージを直接 import している。
 - **テーマ**: `src/app/globals.css` が `tw-animate-css` と `shadcn/tailwind.css` を読み込み、`:root` / `.dark` に色の CSS 変数（oklch）、`@theme inline` で `--color-*` に割り当てている。色は `bg-background` / `text-foreground` / `bg-primary` などのトークンで指定し、生の色値を直書きしない。ダークモードは `.dark` クラス方式（`@custom-variant dark`）。
 - **フォント変数の注意**: CLI は `--font-sans: var(--font-sans)`（自己参照）を書き出すが、`layout.tsx` が定義するのは `--font-geist-sans`。`@theme inline` では `--font-sans` / `--font-heading` を `var(--font-geist-sans)` にしてある。`init` や `add` で `globals.css` が上書きされたら、ここを確認する。
-- **画面の構成**: `src/app/_components/` は shadcn/ui で組んでいる（`button` / `card` / `input` / `textarea` / `label` / `badge` / `alert` / `alert-dialog` / `native-select` / `skeleton`）。エラー表示は `Alert variant="destructive"`（`role="alert"`）、アイコンは `lucide-react`。
+- **画面の構成**: `src/app/_components/` は shadcn/ui で組んでいる（`button` / `card` / `input` / `textarea` / `label` / `badge` / `alert` / `alert-dialog` / `native-select` / `skeleton`）。エラー表示は `Alert variant="destructive"`（`role="alert"`）で、カンバン画面では `FormErrorAlert`（`form-error-alert.tsx`）を使う。アイコンは `lucide-react`。
 - **ステータス選択は `native-select`**: Base UI の `Select` はネイティブの `<select>` ではないため、テストの `combobox` + `user.selectOptions` が使えない。
 - **`ConfirmDialog` は `AlertDialog`（Base UI）**: マウント中だけ `open`、Esc / キャンセルは `onOpenChange(false)` → `onCancel`。初期フォーカスは Popup の `initialFocus` で指定する。Base UI は次のフレームでフォーカスを移すため、テストでは `waitFor` で待つ。
 
@@ -164,7 +170,7 @@ UI は shadcn/ui（base-nova）のトーンに揃える。新しい画面・部�
   サーバーの Supabase クライアントは `cookies()` を使うので、`<Suspense>` の外で取得すると Cache Components のビルドで blocking-route エラーになる。データは `use cache` していない（毎リクエスト取得）。
 - **try/catch で `cookies()` を囲まない**: プリレンダー中、Next.js は `cookies()` の Promise を reject してレンダーを止める。これを catch すると build 時に `HANGING_PROMISE_REJECTION` が出る。そのため `getTasks()` は例外を投げず、`{ ok: true, tasks } | { ok: false, reason }` を返す。DB エラーも同様に、例外ではなく結果の値で扱う。
 - **変更（追加・編集・削除）**: `src/app/actions.ts` の Server Action。シグネチャは `useActionState` 形式の `(prevState: ActionState, formData: FormData) => Promise<ActionState>`、`ActionState = { error: string | null }`。検証 → Supabase → 成功時に `next/cache` の `refresh()`。これで一覧がすぐ更新される。失敗時は例外を投げず、日本語のエラー文言を返す。
-- **Server Action は props で渡す**: `TaskBoardLoader` が `createTask` などを `KanbanBoard` に props（型 `TaskAction`、`task-card.tsx`）で渡す。Client Component は `@/app/actions` を直接 import しない。テストで `vi.fn()` を注入するため。
+- **Server Action は props で渡す**: `TaskBoardLoader` が `createTask` などを `KanbanBoard` に props（型 `TaskAction`、`task-action.ts`）で渡す。Client Component は `@/app/actions` を直接 import しない。テストで `vi.fn()` を注入するため。
 - **入力検証は `parseTaskForm()`（`src/lib/tasks/validation.ts`）に一本化**。Client 側（即時のエラー表示）と Server Action 側の両方で同じ関数を使う。上限値は `src/lib/tasks/types.ts` の `titleMaxLength`（100）/ `descriptionMaxLength`（1000）。文字数はコードポイント単位で数える（DB の `char_length` と同じ）。
 - **フォームは controlled（`useState`）で値を保持**。React 19 の `<form action>` は送信後に uncontrolled な入力をリセットする。controlled にしておけば、エラー時も入力が残り、成功時だけ自分で空にできる。
 - **ステータス**: `taskStatuses` / `taskStatusLabels` / `isTaskStatus()`（`types.ts`）を使う。文字列を `as TaskStatus` でキャストせず、型ガードで絞る。DB の `status` は `text` なので、`getTasks()` が定義外の値の行を除外する。
