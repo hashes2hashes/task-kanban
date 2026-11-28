@@ -1,14 +1,8 @@
 "use client";
 
 import { startTransition, useActionState, useId, useState } from "react";
-import {
-  AlertCircleIcon,
-  Loader2Icon,
-  PencilIcon,
-  Trash2Icon,
-} from "lucide-react";
+import { Loader2Icon, PencilIcon, Trash2Icon } from "lucide-react";
 import type { ActionState } from "@/app/actions";
-import { Alert, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -29,6 +23,7 @@ import {
 } from "@/lib/tasks/types";
 import { parseTaskForm } from "@/lib/tasks/validation";
 import { ConfirmDialog } from "./confirm-dialog";
+import { FormErrorAlert } from "./form-error-alert";
 import { initialActionState, type TaskAction } from "./task-action";
 
 type TaskCardProps = {
@@ -119,12 +114,7 @@ export function TaskCard({ task, updateAction, deleteAction }: TaskCardProps) {
                   削除中…
                 </p>
               )}
-              {deleteState.error && (
-                <Alert variant="destructive">
-                  <AlertCircleIcon aria-hidden="true" />
-                  <AlertTitle>{deleteState.error}</AlertTitle>
-                </Alert>
-              )}
+              <FormErrorAlert message={deleteState.error} />
             </div>
           )}
         </CardContent>
@@ -210,12 +200,7 @@ function TaskEditForm({ task, updateAction, onDone }: TaskEditFormProps) {
           ))}
         </NativeSelect>
       </div>
-      {state.error && (
-        <Alert variant="destructive">
-          <AlertCircleIcon aria-hidden="true" />
-          <AlertTitle>{state.error}</AlertTitle>
-        </Alert>
-      )}
+      <FormErrorAlert message={state.error} />
       <div className="flex justify-end gap-2">
         <Button type="button" variant="ghost" onClick={onDone} disabled={isPending}>
           キャンセル
